@@ -649,7 +649,10 @@ test('macOS：插件默认拷到 ~/Library/Application Support/RemoteClaude/clau
   assert.equal(inst.stableDir, path.join(os.homedir(), 'Library', 'Application Support', 'RemoteClaude', 'claude-plugin'));
 });
 
-test('macOS：node、claude 从登录 shell 的 PATH 里找到（只问一次 shell），装好插件', async () => {
+// 假 shell 吐出的 PATH 是 `<临时目录>:/usr/bin`，按 macOS 的冒号拆开：Windows 上临时目录带盘符（C:\…）会被拆断，只在类 Unix 上跑
+const NO_DRIVE_LETTER = process.platform === 'win32' && 'Windows 的临时目录带盘符，按冒号拆 PATH 会拆断';
+
+test('macOS：node、claude 从登录 shell 的 PATH 里找到（只问一次 shell），装好插件', { skip: NO_DRIVE_LETTER }, async () => {
   const t = setupMac();
   const s = await t.inst.state();
   assert.equal(s.state, 'missing');
